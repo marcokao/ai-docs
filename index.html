@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-PPL Docs — Vincenzo's AI Product Pipeline</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF5EE;
+    --white: #ffffff;
+    --orange: #FF8C42;
+    --orange-light: #FFA564;
+    --orange-pale: #FFF0E5;
+    --orange-border: #FFD8BC;
+    --coral: #FF6B6B;
+    --teal: #2ABFAC;
+    --teal-pale: #E6FAF7;
+    --purple: #8B6FE8;
+    --purple-pale: #F0ECFF;
+    --blue: #5B8DEF;
+    --blue-pale: #EBF1FF;
+    --green: #4CAF82;
+    --green-pale: #E8F8F0;
+    --amber: #E8A317;
+    --amber-pale: #FFF6E0;
+    --rose: #E8456D;
+    --rose-pale: #FFECF1;
+    --text: #2D2A26;
+    --text-body: #5A544C;
+    --text-dim: #8A8279;
+    --text-muted: #B5AEA6;
+    --border: #F0E8E0;
+    --shadow: 0 2px 12px rgba(180,140,100,0.08);
+    --shadow-hover: 0 8px 28px rgba(180,140,100,0.14);
+    --radius: 20px;
+    --radius-sm: 14px;
+    --radius-xs: 10px;
+    --font: 'Plus Jakarta Sans','Noto Sans TC',-apple-system,sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:var(--font); -webkit-font-smoothing:antialiased; }
+
+  /* === NAV === */
+  .nav {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(255,255,255,0.92); backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-inner {
+    max-width:1120px; margin:0 auto; height:64px;
+    display:flex; align-items:center; justify-content:space-between; padding:0 28px;
+  }
+  .nav-brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; }
+  .nav-logo {
+    width:34px; height:34px; border-radius:9px; background:var(--orange);
+    display:flex; align-items:center; justify-content:center; font-size:16px; color:white;
+  }
+  .nav-right { display:flex; align-items:center; gap:20px; }
+  .nav-link {
+    text-decoration:none; color:var(--text-dim); font-size:13px; font-weight:600;
+    transition:color 0.2s;
+  }
+  .nav-link:hover { color:var(--text); }
+  .nav-cta {
+    background:var(--orange); color:white; padding:8px 18px; border-radius:8px;
+    text-decoration:none; font-size:13px; font-weight:700; transition:background 0.2s;
+  }
+  .nav-cta:hover { background:var(--orange-light); }
+
+  .page { max-width:1120px; margin:0 auto; padding:88px 28px 40px; }
+
+  /* === HERO (compact) === */
+  .hero {
+    text-align:center; padding:40px 0 36px;
+  }
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--orange-pale); border:1px solid var(--orange-border);
+    border-radius:50px; padding:6px 16px;
+    font-size:12px; font-weight:700; color:var(--orange); margin-bottom:20px;
+  }
+  .hero-dot { width:7px; height:7px; border-radius:50%; background:var(--green); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .hero h1 {
+    font-size:44px; font-weight:800; line-height:1.15; letter-spacing:-1.5px; margin-bottom:10px;
+  }
+  .hero h1 .accent {
+    background:linear-gradient(135deg,var(--orange),var(--coral));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .hero-sub { font-size:15px; color:var(--text-dim); margin-bottom:0; }
+
+  /* === SEARCH === */
+  .search-bar {
+    margin:28px auto 0; max-width:480px; position:relative;
+  }
+  .search-bar input {
+    width:100%; padding:14px 20px 14px 44px; border:1px solid var(--border);
+    border-radius:var(--radius-sm); background:var(--white); font-size:14px;
+    font-family:var(--font); color:var(--text); outline:none;
+    box-shadow:var(--shadow); transition:border-color 0.2s;
+  }
+  .search-bar input:focus { border-color:var(--orange-border); }
+  .search-bar input::placeholder { color:var(--text-muted); }
+  .search-icon {
+    position:absolute; left:16px; top:50%; transform:translateY(-50%);
+    font-size:16px; color:var(--text-muted); pointer-events:none;
+  }
+
+  /* === SECTION BLOCK === */
+  .block { margin-top:44px; }
+  .block-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .block-title {
+    font-size:16px; font-weight:800; display:flex; align-items:center; gap:8px;
+  }
+  .block-count {
+    font-size:11px; font-weight:700; background:var(--orange-pale); color:var(--orange);
+    padding:3px 10px; border-radius:6px;
+  }
+
+  /* === PINNED CARDS (horizontal scroll on mobile, grid on desktop) === */
+  .pinned-grid {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+  }
+  .pin-card {
+    background:var(--white); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:20px; text-decoration:none; color:var(--text);
+    transition:all 0.2s; display:flex; flex-direction:column; gap:10px;
+  }
+  .pin-card:hover { border-color:var(--orange-border); box-shadow:var(--shadow-hover); transform:translateY(-2px); }
+  .pin-card-top { display:flex; align-items:center; gap:10px; }
+  .pin-icon {
+    width:40px; height:40px; border-radius:10px; display:flex;
+    align-items:center; justify-content:center; font-size:18px; flex-shrink:0;
+  }
+  .pin-card-title { font-size:14px; font-weight:700; line-height:1.3; }
+  .pin-card-meta {
+    font-size:11px; color:var(--text-muted); font-weight:600;
+    display:flex; align-items:center; gap:12px;
+  }
+  .pin-badge {
+    padding:2px 8px; border-radius:5px; font-size:10px; font-weight:700;
+  }
+
+  /* === DOCUMENT LIST (scalable, not grid) === */
+  .doc-list { display:flex; flex-direction:column; gap:8px; }
+
+  .doc-item {
+    background:var(--white); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:18px 22px; text-decoration:none; color:var(--text);
+    display:flex; align-items:center; gap:16px; transition:all 0.2s;
+  }
+  .doc-item:hover { border-color:var(--orange-border); box-shadow:var(--shadow); }
+
+  .doc-icon {
+    width:42px; height:42px; border-radius:10px; display:flex;
+    align-items:center; justify-content:center; font-size:18px; flex-shrink:0;
+  }
+  .doc-info { flex:1; min-width:0; }
+  .doc-title { font-size:15px; font-weight:700; margin-bottom:2px; }
+  .doc-desc { font-size:12px; color:var(--text-dim); line-height:1.5; }
+  .doc-right { display:flex; align-items:center; gap:12px; flex-shrink:0; }
+  .doc-tag {
+    font-size:10px; font-weight:700; padding:3px 10px; border-radius:6px;
+  }
+  .doc-date { font-size:11px; color:var(--text-muted); font-weight:500; white-space:nowrap; }
+  .doc-arrow { color:var(--text-muted); font-size:16px; transition:transform 0.2s; }
+  .doc-item:hover .doc-arrow { transform:translateX(3px); color:var(--orange); }
+
+  /* Tag colors */
+  .tag-arch { background:var(--teal-pale); color:var(--teal); }
+  .tag-method { background:var(--amber-pale); color:var(--amber); }
+  .tag-learn { background:var(--purple-pale); color:var(--purple); }
+  .tag-journey { background:var(--rose-pale); color:var(--rose); }
+
+  /* === PIPELINE STATUS === */
+  .status-bar {
+    background:var(--white); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:22px 26px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+  }
+  .status-item { display:flex; align-items:center; gap:8px; }
+  .status-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .status-dot-green { background:var(--green); }
+  .status-dot-amber { background:var(--amber); }
+  .status-dot-blue { background:var(--blue); }
+  .status-label { font-size:12px; font-weight:600; color:var(--text-dim); }
+  .status-val { font-size:12px; font-weight:800; color:var(--text); }
+  .status-sep { width:1px; height:24px; background:var(--border); }
+
+  /* === FOOTER === */
+  .footer {
+    margin-top:56px; padding:20px 0; border-top:1px solid var(--border);
+    display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted);
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width:768px) {
+    .page { padding:80px 16px 32px; }
+    .hero h1 { font-size:32px; }
+    .pinned-grid { grid-template-columns:1fr; }
+    .doc-right .doc-date { display:none; }
+    .nav-link { display:none; }
+    .status-bar { flex-direction:column; align-items:flex-start; gap:12px; }
+    .status-sep { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand"><div class="nav-logo">⚡</div> AI-PPL</div>
+    <div class="nav-right">
+      <a class="nav-link" href="#all-docs">All Docs</a>
+      <a class="nav-cta" href="https://github.com/marcokao/ai-docs">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- ===== HERO (compact, not a landing page) ===== -->
+  <section class="hero">
+    <div class="hero-badge"><span class="hero-dot"></span> Pipeline v7.5 — Active</div>
+    <h1>AI-PPL <span class="accent">文件中心</span></h1>
+    <p class="hero-sub">架構圖 · 方法論 · 學習地圖，一站存取</p>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search" placeholder="搜尋文件名稱或描述..." oninput="filterDocs()">
+    </div>
+  </section>
+
+  <!-- ===== PIPELINE STATUS ===== -->
+  <!-- 📝 編輯指南：修改 status-val 裡的文字即可更新狀態 -->
+  <div class="block">
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="status-dot status-dot-green"></span>
+        <span class="status-label">Pipeline</span>
+        <span class="status-val">v7.5</span>
+      </div>
+      <div class="status-sep"></div>
+      <div class="status-item">
+        <span class="status-dot status-dot-green"></span>
+        <span class="status-label">Documents</span>
+        <span class="status-val status-val-docs">6</span>
+      </div>
+      <div class="status-sep"></div>
+      <div class="status-item">
+        <span class="status-dot status-dot-blue"></span>
+        <span class="status-label">Active Skills</span>
+        <span class="status-val">44</span>
+      </div>
+      <div class="status-sep"></div>
+      <div class="status-item">
+        <span class="status-dot status-dot-amber"></span>
+        <span class="status-label">遷移進度</span>
+        <span class="status-val">n8n → CC Multi-Agent</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PINNED（動態渲染） ===== -->
+  <div class="block" id="pinned-block" style="display:none;">
+    <div class="block-header">
+      <div class="block-title">📌 Pinned</div>
+    </div>
+    <div class="pinned-grid" id="pinned-list"></div>
+  </div>
+
+  <!-- ===== ALL DOCS（動態渲染） ===== -->
+  <div class="block" id="all-docs">
+    <div class="block-header">
+      <div class="block-title">📂 All Documents</div>
+      <div class="block-count" id="doc-count">0 docs</div>
+    </div>
+    <div class="doc-list" id="doc-list"></div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <div class="footer">
+    <span>© 2026 Vincenzo — AI-PPL</span>
+    <span>
+      <button class="reset-link" onclick="clearAll()">清除全部</button>
+      · marcokao.github.io/ai-docs
+    </span>
+  </div>
+
+</div>
+
+<!-- ===== FULL DYNAMIC ENGINE ===== -->
+<script>
+var STORAGE_KEY = 'aippl-docs';
+var TAG_CONFIG = {
+  arch:    { class:'tag-arch',    label:'Architecture', bg:'var(--teal-pale)' },
+  method:  { class:'tag-method',  label:'Methodology',  bg:'var(--amber-pale)' },
+  learn:   { class:'tag-learn',   label:'Learning',     bg:'var(--blue-pale)' },
+  journey: { class:'tag-journey', label:'Journey',      bg:'var(--rose-pale)' }
+};
+
+/* 預設 6 份文件（首次開啟自動帶入） */
+var DEFAULT_DOCS = [];
+
+function getDocs() {
+  try {
+    var data = localStorage.getItem(STORAGE_KEY);
+    if (!data) { saveDocs(DEFAULT_DOCS); return DEFAULT_DOCS; }
+    return JSON.parse(data);
+  } catch(e) { saveDocs(DEFAULT_DOCS); return DEFAULT_DOCS; }
+}
+
+function saveDocs(docs) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(docs));
+}
+
+function genId() {
+  return 'd' + Date.now() + Math.random().toString(36).substr(2, 4);
+}
+
+/* ===== RENDER ===== */
+function render() {
+  var docs = getDocs();
+  var pinned = docs.filter(function(d) { return d.pinned; });
+  var pinnedBlock = document.getElementById('pinned-block');
+  var pinnedList = document.getElementById('pinned-list');
+  var docList = document.getElementById('doc-list');
+
+  /* Pinned */
+  pinnedList.innerHTML = '';
+  if (pinned.length > 0) {
+    pinnedBlock.style.display = '';
+    pinned.forEach(function(doc) {
+      var tc = TAG_CONFIG[doc.tag] || TAG_CONFIG.learn;
+      var el = document.createElement('a');
+      el.href = doc.url;
+      el.className = 'pin-card';
+      el.innerHTML = ''
+        + '<div class="pin-card-top">'
+        + '  <div class="pin-icon" style="background:' + tc.bg + ';">' + doc.icon + '</div>'
+        + '  <div class="pin-card-title">' + doc.title + '</div>'
+        + '</div>'
+        + '<div class="pin-card-meta">'
+        + '  <span class="pin-badge ' + tc.class + '">' + tc.label + '</span>'
+        + '  <span>' + doc.date + '</span>'
+        + '</div>';
+      pinnedList.appendChild(el);
+    });
+  } else {
+    pinnedBlock.style.display = 'none';
+  }
+
+  /* All docs */
+  docList.innerHTML = '';
+  docs.forEach(function(doc, i) {
+    var tc = TAG_CONFIG[doc.tag] || TAG_CONFIG.learn;
+    var el = document.createElement('div');
+    el.className = 'doc-item-wrap';
+    el.setAttribute('data-search', doc.title + ' ' + doc.desc + ' ' + tc.label);
+    el.innerHTML = ''
+      + '<a href="' + doc.url + '" class="doc-item">'
+      + '  <div class="doc-icon" style="background:' + tc.bg + ';">' + doc.icon + '</div>'
+      + '  <div class="doc-info">'
+      + '    <div class="doc-title">' + doc.title + '</div>'
+      + '    <div class="doc-desc">' + doc.desc + '</div>'
+      + '  </div>'
+      + '  <div class="doc-right">'
+      + '    <span class="doc-tag ' + tc.class + '">' + tc.label + '</span>'
+      + '    <span class="doc-date">' + doc.date + '</span>'
+      + '    <span class="doc-arrow">\u2192</span>'
+      + '  </div>'
+      + '</a>'
+      + '<div class="doc-actions">'
+      + '  <button class="act-btn act-pin" onclick="togglePin(\'' + doc.id + '\')" title="' + (doc.pinned ? '取消釘選' : '釘選') + '">' + (doc.pinned ? '📌' : '📍') + '</button>'
+      + '  <button class="act-btn act-edit" onclick="editDoc(\'' + doc.id + '\')" title="編輯">✏️</button>'
+      + '  <button class="act-btn act-del" onclick="deleteDoc(\'' + doc.id + '\')" title="刪除">🗑</button>'
+      + '</div>';
+    docList.appendChild(el);
+  });
+
+  document.getElementById('doc-count').textContent = docs.length + ' docs';
+  /* Update status bar doc count */
+  var statusDocs = document.querySelector('.status-val-docs');
+  if (statusDocs) statusDocs.textContent = docs.length;
+}
+
+/* ===== ACTIONS ===== */
+function togglePin(id) {
+  var docs = getDocs();
+  docs.forEach(function(d) { if (d.id === id) d.pinned = !d.pinned; });
+  saveDocs(docs);
+  render();
+  var doc = docs.find(function(d) { return d.id === id; });
+  showToast(doc.pinned ? '📌 已釘選「' + doc.title + '」' : '📍 已取消釘選');
+}
+
+function deleteDoc(id) {
+  var docs = getDocs();
+  var doc = docs.find(function(d) { return d.id === id; });
+  if (!doc) return;
+  if (!confirm('確定刪除「' + doc.title + '」？')) return;
+  docs = docs.filter(function(d) { return d.id !== id; });
+  saveDocs(docs);
+  render();
+  showToast('🗑 已刪除「' + doc.title + '」');
+}
+
+var editingId = null;
+
+function editDoc(id) {
+  var docs = getDocs();
+  var doc = docs.find(function(d) { return d.id === id; });
+  if (!doc) return;
+  editingId = id;
+  document.getElementById('f-title').value = doc.title;
+  document.getElementById('f-desc').value = doc.desc;
+  document.getElementById('f-url').value = doc.url;
+  document.getElementById('f-icon').value = doc.icon;
+  document.getElementById('f-tag').value = doc.tag;
+  document.getElementById('f-date').value = doc.date;
+  document.querySelector('.modal-title').textContent = '✏️ 編輯文件';
+  document.querySelector('.btn-save').textContent = '儲存變更';
+  document.getElementById('modal').classList.add('active');
+}
+
+function openModal() {
+  editingId = null;
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-url').value = '';
+  document.getElementById('f-icon').value = '';
+  document.getElementById('f-tag').value = 'arch';
+  document.getElementById('f-date').value = '';
+  document.querySelector('.modal-title').textContent = '📄 新增文件';
+  document.querySelector('.btn-save').textContent = '新增文件';
+  document.getElementById('modal').classList.add('active');
+  document.getElementById('f-title').focus();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+  editingId = null;
+}
+
+function saveDoc() {
+  var title = document.getElementById('f-title').value.trim();
+  var desc = document.getElementById('f-desc').value.trim();
+  var url = document.getElementById('f-url').value.trim();
+  var icon = document.getElementById('f-icon').value.trim() || '📄';
+  var tag = document.getElementById('f-tag').value;
+  var date = document.getElementById('f-date').value.trim() || '2026-05';
+  if (!title) { document.getElementById('f-title').focus(); return; }
+  if (!url) { document.getElementById('f-url').focus(); return; }
+
+  var docs = getDocs();
+  if (editingId) {
+    docs.forEach(function(d) {
+      if (d.id === editingId) {
+        d.title = title; d.desc = desc; d.url = url;
+        d.icon = icon; d.tag = tag; d.date = date;
+      }
+    });
+    showToast('✅ 已更新「' + title + '」');
+  } else {
+    docs.push({ id:genId(), title:title, desc:desc, url:url, icon:icon, tag:tag, date:date, pinned:false });
+    showToast('✅ 已新增「' + title + '」');
+  }
+  saveDocs(docs);
+  render();
+  closeModal();
+}
+
+function clearAll() {
+  if (!confirm('確定清除全部文件？')) return;
+  saveDocs([]);
+  render();
+  showToast('🗑 已清除全部文件');
+}
+
+/* ===== SEARCH ===== */
+function filterDocs() {
+  var query = document.getElementById('search').value.toLowerCase();
+  var items = document.querySelectorAll('.doc-item-wrap');
+  var visible = 0;
+  items.forEach(function(item) {
+    var searchData = (item.getAttribute('data-search') || '').toLowerCase();
+    var match = !query || searchData.indexOf(query) !== -1;
+    item.style.display = match ? '' : 'none';
+    if (match) visible++;
+  });
+  document.getElementById('doc-count').textContent = visible + ' docs';
+}
+
+/* ===== TOAST ===== */
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+
+/* ===== INIT ===== */
+render();
+</script>
+
+<!-- ===== ADD DOCUMENT FAB ===== -->
+<style>
+  .fab {
+    position:fixed; bottom:28px; right:28px; z-index:200;
+    width:56px; height:56px; border-radius:16px;
+    background:var(--orange); color:white; border:none;
+    font-size:28px; cursor:pointer; box-shadow:0 4px 20px rgba(255,140,66,0.35);
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s; font-family:var(--font);
+  }
+  .fab:hover { background:var(--orange-light); transform:scale(1.05); }
+
+  /* Modal overlay */
+  .modal-overlay {
+    display:none; position:fixed; inset:0; z-index:300;
+    background:rgba(0,0,0,0.4); backdrop-filter:blur(4px);
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.active { display:flex; }
+
+  .modal {
+    background:var(--white); border-radius:var(--radius);
+    padding:32px; width:100%; max-width:480px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.15); position:relative;
+  }
+  .modal-title {
+    font-size:20px; font-weight:800; margin-bottom:24px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .modal-close {
+    position:absolute; top:16px; right:16px;
+    background:none; border:none; font-size:22px; cursor:pointer;
+    color:var(--text-muted); transition:color 0.2s;
+  }
+  .modal-close:hover { color:var(--text); }
+
+  .field { margin-bottom:16px; }
+  .field label {
+    display:block; font-size:12px; font-weight:700; color:var(--text-dim);
+    margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;
+  }
+  .field input, .field select, .field textarea {
+    width:100%; padding:12px 14px; border:1px solid var(--border);
+    border-radius:var(--radius-xs); font-size:14px; font-family:var(--font);
+    color:var(--text); background:var(--bg); outline:none;
+    transition:border-color 0.2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color:var(--orange-border);
+  }
+  .field textarea { resize:vertical; min-height:60px; }
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  .modal-actions { display:flex; gap:10px; margin-top:24px; }
+  .btn-save {
+    flex:1; padding:12px; border:none; border-radius:var(--radius-xs);
+    background:var(--orange); color:white; font-size:14px; font-weight:700;
+    font-family:var(--font); cursor:pointer; transition:background 0.2s;
+  }
+  .btn-save:hover { background:var(--orange-light); }
+  .btn-cancel {
+    padding:12px 20px; border:1px solid var(--border); border-radius:var(--radius-xs);
+    background:var(--white); color:var(--text-dim); font-size:14px; font-weight:600;
+    font-family:var(--font); cursor:pointer; transition:border-color 0.2s;
+  }
+  .btn-cancel:hover { border-color:var(--orange-border); }
+
+  /* Delete button on custom items */
+  .doc-item-wrap { position:relative; }
+  .doc-actions {
+    position:absolute; right:8px; top:50%; transform:translateY(-50%);
+    display:flex; gap:2px; opacity:0; transition:opacity 0.2s;
+    background:var(--white); border-radius:8px; padding:2px;
+    box-shadow:var(--shadow);
+  }
+  .doc-item-wrap:hover .doc-actions { opacity:1; }
+  .doc-item-wrap:hover .doc-arrow { display:none; }
+  .act-btn {
+    background:none; border:none; font-size:14px; cursor:pointer;
+    padding:6px 8px; border-radius:6px; transition:background 0.2s;
+  }
+  .act-btn:hover { background:var(--bg); }
+
+  /* Reset button */
+  .reset-link {
+    font-size:11px; color:var(--text-muted); cursor:pointer; border:none;
+    background:none; font-family:var(--font); font-weight:600;
+    transition:color 0.2s; text-decoration:underline;
+  }
+  .reset-link:hover { color:var(--rose); }
+
+  /* Toast notification */
+  .toast {
+    position:fixed; bottom:100px; right:28px; z-index:400;
+    background:var(--text); color:white; padding:12px 20px;
+    border-radius:var(--radius-xs); font-size:13px; font-weight:600;
+    box-shadow:0 4px 20px rgba(0,0,0,0.2);
+    transform:translateY(20px); opacity:0; transition:all 0.3s;
+    pointer-events:none;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+</style>
+
+<!-- FAB Button -->
+<button class="fab" onclick="openModal()" title="新增文件">+</button>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">📄 新增文件</div>
+
+    <div class="field">
+      <label>文件標題</label>
+      <input type="text" id="f-title" placeholder="例：AIPPL 五層系統流程圖">
+    </div>
+
+    <div class="field">
+      <label>說明</label>
+      <textarea id="f-desc" placeholder="一行描述這份文件的用途"></textarea>
+    </div>
+
+    <div class="field">
+      <label>檔案名稱（含 .html）</label>
+      <input type="text" id="f-url" placeholder="例：my-new-doc.html">
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>圖示 Emoji</label>
+        <input type="text" id="f-icon" placeholder="📊" maxlength="4">
+      </div>
+      <div class="field">
+        <label>分類</label>
+        <select id="f-tag">
+          <option value="arch">Architecture</option>
+          <option value="method">Methodology</option>
+          <option value="learn">Learning</option>
+          <option value="journey">Journey</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>日期</label>
+      <input type="text" id="f-date" placeholder="2026-05">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">取消</button>
+      <button class="btn-save" onclick="saveDoc()">新增文件</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Custom docs stored in localStorage ===== */
+var STORAGE_KEY = 'aippl-custom-docs';
+var TAG_CONFIG = {
+  arch:    { class:'tag-arch',    label:'Architecture', bg:'var(--teal-pale)' },
+  method:  { class:'tag-method',  label:'Methodology',  bg:'var(--amber-pale)' },
+  learn:   { class:'tag-learn',   label:'Learning',     bg:'var(--blue-pale)' },
+  journey: { class:'tag-journey', label:'Journey',      bg:'var(--rose-pale)' }
+};
+
+function getCustomDocs() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e) { return []; }
+}
+
+function saveCustomDocs(docs) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(docs));
+}
+
+function renderCustomDocs() {
+  var container = document.getElementById('doc-list');
+  /* Remove previously rendered custom items */
+  var old = container.querySelectorAll('[data-custom]');
+  old.forEach(function(el) { el.remove(); });
+
+  var docs = getCustomDocs();
+  docs.forEach(function(doc, index) {
+    var tagConf = TAG_CONFIG[doc.tag] || TAG_CONFIG.learn;
+    var el = document.createElement('a');
+    el.href = doc.url;
+    el.className = 'doc-item';
+    el.setAttribute('data-custom', index);
+    el.setAttribute('data-search', doc.title + ' ' + doc.desc + ' ' + tagConf.label);
+    el.innerHTML = ''
+      + '<div class="doc-icon" style="background:' + tagConf.bg + ';">' + doc.icon + '</div>'
+      + '<div class="doc-info">'
+      + '  <div class="doc-title">' + doc.title + '</div>'
+      + '  <div class="doc-desc">' + doc.desc + '</div>'
+      + '</div>'
+      + '<div class="doc-right">'
+      + '  <span class="doc-tag ' + tagConf.class + '">' + tagConf.label + '</span>'
+      + '  <span class="doc-date">' + doc.date + '</span>'
+      + '  <button class="doc-delete" onclick="deleteDoc(event,' + index + ')" title="刪除">✕</button>'
+      + '  <span class="doc-arrow">\u2192</span>'
+      + '</div>';
+    container.appendChild(el);
+  });
+
+  /* Update count */
+  var total = container.querySelectorAll('.doc-item').length;
+  document.getElementById('doc-count').textContent = total + ' docs';
+}
+
+function openModal() {
+  document.getElementById('modal').classList.add('active');
+  document.getElementById('f-title').focus();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-url').value = '';
+  document.getElementById('f-icon').value = '';
+  document.getElementById('f-date').value = '';
+}
+
+function saveDoc() {
+  var title = document.getElementById('f-title').value.trim();
+  var desc = document.getElementById('f-desc').value.trim();
+  var url = document.getElementById('f-url').value.trim();
+  var icon = document.getElementById('f-icon').value.trim() || '📄';
+  var tag = document.getElementById('f-tag').value;
+  var date = document.getElementById('f-date').value.trim() || '2026-05';
+
+  if (!title) { document.getElementById('f-title').focus(); return; }
+  if (!url) { document.getElementById('f-url').focus(); return; }
+
+  var docs = getCustomDocs();
+  docs.push({ title:title, desc:desc, url:url, icon:icon, tag:tag, date:date });
+  saveCustomDocs(docs);
+  renderCustomDocs();
+  closeModal();
+  showToast('✅ 已新增「' + title + '」');
+}
+
+function deleteDoc(e, index) {
+  e.preventDefault();
+  e.stopPropagation();
+  var docs = getCustomDocs();
+  var name = docs[index] ? docs[index].title : '';
+  docs.splice(index, 1);
+  saveCustomDocs(docs);
+  renderCustomDocs();
+  showToast('🗑 已刪除「' + name + '」');
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+
+/* Init: render custom docs on page load */
+renderCustomDocs();
+</script>
+
+</body>
+</html>
